@@ -1,0 +1,79 @@
+name: Automated Data Preprocessing CI
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "diabetes_raw/**"
+      - "preprocessing/automate_Faishal-Anwar.py"
+      - ".github/workflows/preprocessing.yml"
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  preprocess-data:
+    name: Run Automated Preprocessing Pipeline
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12.7
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12.7"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Run automated preprocessing script
+        run: |
+          python preprocessing/automate_Faishal-Anwar.py \
+            --input diabetes_raw/diabetes_prediction_dataset.csv \
+            --output-dir preprocessing/diabetes_preprocessing
+
+      - name: Validate preprocessed dataset outputs
+        run: |
+          python - << 'EOF'
+          import pandas as pd
+          from pathlib import Path
+
+          out_dir = Path("preprocessing/diabetes_preprocessing")
+          train_df = pd.read_csv(out_dir / "train_diabetes_preprocessed.csv")
+          test_df = pd.read_csv(out_dir / "test_diabetes_preprocessed.csv")
+
+          assert len(train_df) > 70000, f"Unexpected train size: {len(train_df)}"
+          assert len(test_df) > 15000, f"Unexpected test size: {len(test_df)}"
+          assert train_df.isnull().sum().sum() == 0, "Missing values found in train set!"
+          assert test_df.isnull().sum().sum() == 0, "Missing values found in test set!"
+          assert list(train_df.columns) == list(test_df.columns), "Column mismatch!"
+          print("Validation PASSED! Train:", train_df.shape, "| Test:", test_df.shape)
+          EOF
+
+      - name: Upload preprocessed dataset artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: diabetes-preprocessed-dataset
+          path: preprocessing/diabetes_preprocessing/
+
+      - name: Commit updated preprocessed dataset if changed
+        if: github.event_name != 'pull_request'
+        run: |
+          git config --local user.email "github-actions[bot]@users.noreply.github.com"
+          git config --local user.name "github-actions[bot]"
+          git add preprocessing/diabetes_preprocessing/
+          if git diff --staged --quiet; then
+            echo "No changes in preprocessed dataset."
+          else
+            git commit -m "chore: update preprocessed diabetes dataset via GitHub Actions [skip ci]"
+            git push
+          fi

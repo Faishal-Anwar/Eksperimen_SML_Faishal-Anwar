@@ -1,0 +1,52 @@
+{
+  "cleaning_stats": {
+    "initial_rows": 100000,
+    "missing_values_before": 0,
+    "duplicates_removed": 3854,
+    "other_gender_removed": 18,
+    "rows_after_cleaning": 96128
+  },
+  "transformation_metadata": {
+    "feature_columns": [
+      "gender_encoded",
+      "age",
+      "hypertension",
+      "heart_disease",
+      "bmi",
+      "HbA1c_level",
+      "blood_glucose_level",
+      "bmi_category",
+      "age_group",
+      "smoking_current",
+      "smoking_former",
+      "smoking_never",
+      "smoking_no_info"
+    ],
+    "target_column": "diabetes",
+    "train_rows": 76902,
+    "test_rows": 19226,
+    "train_positive_rate": 0.088242,
+    "test_positive_rate": 0.088214,
+    "bmi_iqr_bounds": {
+      "q1": 23.37,
+      "q3": 29.84,
+      "iqr": 6.47,
+      "lower_bound": 13.665,
+      "upper_bound": 39.545,
+      "outliers_capped_train": 4236,
+      "outliers_capped_test": 1103
+    },
+    "scaler_mean": {
+      "age": 41.778987,
+      "bmi": 27.012114,
+      "HbA1c_level": 5.5336,
+      "blood_glucose_level": 138.232608
+    },
+    "scaler_scale": {
+      "age": 22.488476,
+      "bmi": 5.921859,
+      "HbA1c_level": 1.072629,
+      "blood_glucose_level": 40.881844
+    }
+  }
+}
